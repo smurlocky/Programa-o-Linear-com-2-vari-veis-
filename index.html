@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PL Pizza – Otimização de Lucro | Programação Linear</title>
+  <meta name="description" content="Solução de Programação Linear com 2 variáveis: maximização de lucro na produção de pizzas muçarela e calabresa." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ── HERO ── -->
+  <header class="hero">
+    <div class="hero-bg"></div>
+    <div class="container">
+      <div class="badge">Programação Linear · 2 Variáveis</div>
+      <h1>🍕 Otimização de Produção de Pizzas</h1>
+      <p class="hero-sub">
+        Maximizando lucro com restrições de estoque via Método Gráfico + Simplex
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ── CARDS DO PROBLEMA ── -->
+    <section class="section" id="problema">
+      <h2 class="section-title">📋 Formulação do Problema</h2>
+
+      <div class="recipe-grid">
+        <!-- Muçarela -->
+        <div class="recipe-card card-muc">
+          <div class="recipe-header">
+            <span class="pizza-emoji">🍕</span>
+            <div>
+              <div class="recipe-name">Pizza Muçarela</div>
+              <div class="recipe-var">x₁</div>
+            </div>
+            <div class="profit-badge">R$20 lucro</div>
+          </div>
+          <div class="ingredients">
+            <div class="ing"><span class="ing-icon">🌾</span><span>0,5 kg Massa</span></div>
+            <div class="ing"><span class="ing-icon">🧀</span><span>0,3 kg Queijo</span></div>
+            <div class="ing"><span class="ing-icon">🍅</span><span>0,2 kg Molho</span></div>
+          </div>
+        </div>
+
+        <!-- Calabresa -->
+        <div class="recipe-card card-cal">
+          <div class="recipe-header">
+            <span class="pizza-emoji">🍕</span>
+            <div>
+              <div class="recipe-name">Pizza Calabresa</div>
+              <div class="recipe-var">x₂</div>
+            </div>
+            <div class="profit-badge">R$25 lucro</div>
+          </div>
+          <div class="ingredients">
+            <div class="ing"><span class="ing-icon">🌾</span><span>0,5 kg Massa</span></div>
+            <div class="ing"><span class="ing-icon">🧀</span><span>0,2 kg Queijo</span></div>
+            <div class="ing"><span class="ing-icon">🍅</span><span>0,2 kg Molho</span></div>
+            <div class="ing"><span class="ing-icon">🌶️</span><span>0,15 kg Calabresa</span></div>
+          </div>
+        </div>
+
+        <!-- Estoque -->
+        <div class="recipe-card card-stock">
+          <div class="recipe-header">
+            <span class="pizza-emoji">📦</span>
+            <div>
+              <div class="recipe-name">Estoque Disponível</div>
+              <div class="recipe-var">Restrições</div>
+            </div>
+          </div>
+          <div class="ingredients">
+            <div class="ing"><span class="ing-icon">🌾</span><span>Massa: <strong>10 kg</strong></span></div>
+            <div class="ing"><span class="ing-icon">🧀</span><span>Queijo: <strong>5 kg</strong></span></div>
+            <div class="ing"><span class="ing-icon">🍅</span><span>Molho: <strong>4 kg</strong></span></div>
+            <div class="ing"><span class="ing-icon">🌶️</span><span>Calabresa: <strong>2 kg</strong></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulação Matemática -->
+      <div class="math-box">
+        <div class="math-section">
+          <div class="math-label">Função Objetivo</div>
+          <div class="math-expr obj-expr">Max Z = 20x₁ + 25x₂</div>
+        </div>
+        <div class="math-divider"></div>
+        <div class="math-section">
+          <div class="math-label">Sujeito a:</div>
+          <div class="constraints-list">
+            <div class="constraint-row">
+              <span class="c-num">1.</span>
+              <span class="c-label">Massa</span>
+              <span class="c-expr">0,5x₁ + 0,5x₂ ≤ 10</span>
+            </div>
+            <div class="constraint-row">
+              <span class="c-num">2.</span>
+              <span class="c-label">Queijo</span>
+              <span class="c-expr">0,3x₁ + 0,2x₂ ≤ 5</span>
+            </div>
+            <div class="constraint-row">
+              <span class="c-num">3.</span>
+              <span class="c-label">Molho</span>
+              <span class="c-expr">0,2x₁ + 0,2x₂ ≤ 4</span>
+            </div>
+            <div class="constraint-row">
+              <span class="c-num">4.</span>
+              <span class="c-label">Calabresa</span>
+              <span class="c-expr">0,15x₂ ≤ 2</span>
+            </div>
+            <div class="constraint-row">
+              <span class="c-num">5.</span>
+              <span class="c-label">Não-neg.</span>
+              <span class="c-expr">x₁ ≥ 0, x₂ ≥ 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── GRAFICO ── -->
+    <section class="section" id="grafico">
+      <h2 class="section-title">📊 Método Gráfico – Região Factível</h2>
+      <div class="chart-wrapper">
+        <canvas id="lpChart" width="700" height="600"></canvas>
+        <div class="chart-legend" id="chartLegend"></div>
+      </div>
+    </section>
+
+    <!-- ── VERTICES ── -->
+    <section class="section" id="vertices">
+      <h2 class="section-title">🔍 Análise dos Vértices</h2>
+      <div class="vertex-table-wrap">
+        <table class="vertex-table" id="vertexTable">
+          <thead>
+            <tr>
+              <th>Vértice</th>
+              <th>x₁ (Muçarela)</th>
+              <th>x₂ (Calabresa)</th>
+              <th>Z = 20x₁ + 25x₂</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="vertexBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── SOLUCAO ── -->
+    <section class="section" id="solucao">
+      <h2 class="section-title">✅ Solução Ótima</h2>
+      <div class="solution-grid">
+        <div class="sol-card" id="solX1">
+          <div class="sol-icon">🍕</div>
+          <div class="sol-label">Pizzas Muçarela (x₁)</div>
+          <div class="sol-value" id="valX1">–</div>
+          <div class="sol-sub">unidades</div>
+        </div>
+        <div class="sol-card" id="solX2">
+          <div class="sol-icon">🍕</div>
+          <div class="sol-label">Pizzas Calabresa (x₂)</div>
+          <div class="sol-value" id="valX2">–</div>
+          <div class="sol-sub">unidades</div>
+        </div>
+        <div class="sol-card sol-highlight" id="solZ">
+          <div class="sol-icon">💰</div>
+          <div class="sol-label">Lucro Máximo (Z)</div>
+          <div class="sol-value" id="valZ">–</div>
+          <div class="sol-sub">reais</div>
+        </div>
+      </div>
+
+      <!-- Verificação de recursos -->
+      <h3 class="subsection-title">Verificação do Consumo de Recursos</h3>
+      <div class="resource-bars" id="resourceBars"></div>
+
+      <!-- Nota sobre solução inteira -->
+      <div class="info-box" id="integerNote"></div>
+    </section>
+
+    <!-- ── SLIDER INTERATIVO ── -->
+    <section class="section" id="interativo">
+      <h2 class="section-title">🎛️ Simulação Interativa</h2>
+      <p class="section-desc">Ajuste as quantidades e veja o impacto em tempo real.</p>
+      <div class="slider-panel">
+        <div class="slider-group">
+          <label for="sliderX1">x₁ – Pizzas Muçarela: <span id="lblX1">7</span></label>
+          <input type="range" id="sliderX1" min="0" max="20" value="7" step="1" />
+        </div>
+        <div class="slider-group">
+          <label for="sliderX2">x₂ – Pizzas Calabresa: <span id="lblX2">13</span></label>
+          <input type="range" id="sliderX2" min="0" max="14" value="13" step="1" />
+        </div>
+        <div class="sim-result" id="simResult"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Programação Linear · 2 Variáveis · Maximização de Lucro em Produção de Pizzas</p>
+    <p class="footer-sub">Método Gráfico + Análise de Vértices</p>
+  </footer>
+
+  <script src="solver.js"></script>
+  <script src="chart.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
